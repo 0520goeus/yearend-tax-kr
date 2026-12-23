@@ -9,6 +9,8 @@ from pathlib import Path
 
 BASE_URL = "https://0520goeus.github.io/yearend-tax-kr"
 STORE_URL = "https://0520goeus.github.io/excel-store/"
+KMONG_URL = "https://kmong.com/gig/914848"
+PAYLAB_URL = "https://monetization-factory.0520sdh.workers.dev/year-end-tax-2026"
 INDEXNOW_KEY = "e71c49d2a8b54063b91f20e6c8a4d517"
 ADSENSE_CLIENT = "ca-pub-8749404731911210"
 GSC_FILE = "google873809343766a3b6.html"
@@ -114,9 +116,10 @@ def _render_page(title: str, desc: str, canonical_path: str, body: str, faq: lis
 {body}
 {faq_html}
 <section class="cta">
-  <div style="font-size:18px;font-weight:800">2026 연말정산 환급액 + 월급 가계부 + 내집마련 + 셀러 정산 자동 엑셀 4종 올인원!</div>
-  <div style="font-size:14px;opacity:.92;margin-top:4px">노란색 칸만 입력하면 13월의 월급 환급액과 순자산이 1초 만에 자동 계산됩니다. (매크로 0% · 즉시 다운로드)</div>
-  <a href="{STORE_URL}" target="_blank" rel="noopener">실물 시트 미리보기 & 4종 번들 다운로드 →</a>
+  <div style="font-size:18px;font-weight:800">입력값을 저장하고 제출 서류까지 챙기려면: 2026 연말정산 엑셀 9,000원</div>
+  <div style="font-size:14px;opacity:.92;margin-top:4px">월세 세액공제, 연금저축·IRP 남은 한도, 카드 공제 문턱, 서류 체크를 6개 시트에 담았습니다. 이 사이트 운영자가 파는 상품이며, 참고용 추정 계산기라 환급을 보장하지 않습니다.</div>
+  <a href="{KMONG_URL}" target="_blank" rel="noopener">크몽에서 엑셀 보기</a>
+  <div style="font-size:13px;margin-top:12px">자녀 수와 세금 한도까지 반영한 계산은 <a href="{PAYLAB_URL}" style="all:unset;cursor:pointer;text-decoration:underline">급여랩 연말정산 계산기</a>에서 무료로 할 수 있습니다.</div>
 </section>
 {COUPANG_HTML}
 </main>
@@ -141,6 +144,8 @@ def main() -> None:
     for sal_man in [2400, 2800, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000, 8000, 9000, 10000, 12000]:
         cut25 = round(sal_man * 0.25)
         lim = 300 if sal_man <= 7000 else 250
+        kid1, kid2 = (350, 400) if sal_man <= 7000 else (275, 300)
+        add_lim = 300 if sal_man <= 7000 else 200
         tax_rate = 6.6 if sal_man <= 3000 else (16.5 if sal_man <= 7000 else (26.4 if sal_man <= 10000 else 38.5))
         max_refund = round(lim * (tax_rate / 100.0), 1)
         irp_rate = 16.5 if sal_man <= 5500 else 13.2
@@ -151,8 +156,8 @@ def main() -> None:
         body = f"""<section class="card"><span class="pill">연봉별 연말정산 공식표</span><h2>{html.escape(title)}</h2>
 <table><thead><tr><th>항목</th><th>기준 금액 / 한도</th><th>예상 절세·환급액</th></tr></thead><tbody>
 <tr><td>신용카드 25% 기준선 (최저사용액)</td><td><strong>{cut25:,}만원</strong></td><td>여기까지 신용카드 포인트·할인 극대화</td></tr>
-<tr><td>25% 초과분 체크카드·현금영수증 (30%)</td><td>기본 한도 {lim}만원 (+전통시장 100만)</td><td>최대 약 <strong>{max_refund}만원</strong> 환급 (세율 {tax_rate}% 기준)</td></tr>
-<tr><td>연금저축(600만)+IRP(300만) 합산 900만</td><td>세액공제율 {irp_rate}%</td><td>최대 <strong>{irp_refund}만원</strong> 즉시 환급</td></tr>
+<tr><td>25% 초과분 체크카드·현금영수증 (30%)</td><td>기본 한도 {lim}만원 (자녀 1명 {kid1}만원, 2명 이상 {kid2}만원) + 전통시장·대중교통 등 추가 한도 {add_lim}만원</td><td>기본 한도를 다 채우면 약 <strong>{max_refund}만원</strong> 절세 (세율 {tax_rate}% 가정)</td></tr>
+<tr><td>연금저축(600만)+IRP(300만) 합산 900만</td><td>세액공제율 {irp_rate}%</td><td>최대 <strong>{irp_refund}만원</strong> 절세 (낼 세금 범위 안에서)</td></tr>
 <tr><td>고향사랑기부금 10만원 납부</td><td>10만원 이하 100% 전액 세액공제</td><td><strong>10만원 환급 + 3만원 답례품 = +3만원 이득</strong></td></tr>
 </tbody></table>
 <p>👉 <a href="{BASE_URL}/#card"><strong>내 올해 카드 사용액 직접 입력해 환급액 계산하기 →</strong></a></p></section>"""
@@ -174,7 +179,7 @@ def main() -> None:
         desc = f"매달 월세 {rent_man}만원(연 {rent_man*12:,}만원) 납부 시 총급여 5,500만 이하 17%({r17}만원)·8,000만 이하 15%({r15}만원) 환급 조건과 필수 서류."
         body = f"""<section class="card"><span class="pill">월세 세액공제표</span><h2>{html.escape(title)}</h2>
 <table><thead><tr><th>총급여 구간 (무주택 세대주)</th><th>연간 공제 대상액(최대 1,000만)</th><th>공제율</th><th>예상 환급액</th></tr></thead><tbody>
-<tr><td>총급여 5,500만원 이하</td><td>{yr:,}만원</td><td>17%</td><td><strong>약 {r17}만원 (거의 2달치 월세!)</strong></td></tr>
+<tr><td>총급여 5,500만원 이하</td><td>{yr:,}만원</td><td>17%</td><td><strong>약 {r17}만원 (소득세 기준, 낼 세금 범위 안에서)</strong></td></tr>
 <tr><td>총급여 5,500만 초과 ~ 8,000만 이하</td><td>{yr:,}만원</td><td>15%</td><td><strong>약 {r15}만원</strong></td></tr>
 </tbody></table>
 <p>필수 조건: 무주택 세대주, 국민주택규모(85㎡) 이하 또는 기준시가 4억원 이하 주택, 주민등록등본 주소지 전입 완료 + 임대차계약서 사본 + 계좌이체 내역서 제출.</p></section>"""
@@ -184,7 +189,7 @@ def main() -> None:
 
     # 3. High-Impact 12/31 Deadline Guides (6)
     guides = [
-        ("dec31-checklist", "12월 31일 전 안 하면 100만원 손해! 2026 연말정산 막판 체크리스트 5가지",
+        ("dec31-checklist", "12월 31일 전 챙길 것: 2026 연말정산 막판 체크리스트 5가지",
          "연금저축·IRP 900만원 입금, 고향사랑기부금 10만원, 체크카드 전환, 주택청약 월 25만원, 안경·렌즈 영수증 정리.",
          "연말정산 공제 대상은 12월 31일 결제·입금 완료분까지입니다. 1월이 되면 되돌릴 수 없으므로 ① 연금저축·IRP 추가납입(최대 148.5만원 환급) ② 고향사랑기부금 10만원(10만원 전액 환급+3만원 답례품) ③ 25% 초과분 체크카드 결제 전환 ④ 주택청약 무주택 확인서 등록 ⑤ 안경·콘택트렌즈 구입 영수증(1인 연 50만원)을 반드시 12월 안에 챙기세요."),
         ("irp-pension-900", "2026 연금저축 600만 + IRP 300만 = 900만원 세액공제 148.5만원 환급 전략",
@@ -219,6 +224,9 @@ def main() -> None:
     <label>신용카드 연간 사용액 (만원)<input id="yCre" type="number" value="1500"></label>
     <label>체크카드·현금영수증 사용액 (만원)<input id="yChk" type="number" value="900"></label>
     <label>전통시장·대중교통 (만원)<input id="yMkt" type="number" value="200"></label>
+    <label>기본공제 받는 20세 이하 자녀
+      <select id="yKid"><option value="0">없음</option><option value="1">1명</option><option value="2">2명 이상</option></select>
+    </label>
     <button class="btn" onclick="calcCard()">카드 공제·환급액 계산</button>
     <div class="res" id="cOut"></div>
   </section>
@@ -258,16 +266,19 @@ function calcCard(){
   const creOver=Math.max(0, cre-cut);
   const remCut=Math.max(0, cut-cre);
   const chkOver=Math.max(0, chk-remCut);
-  const lim=sal<=7000?300:250;
-  const baseDed=Math.min(lim, creOver*0.15 + chkOver*0.30);
-  const addDed=Math.min(100, mkt*0.40);
+  const kid=+document.getElementById('yKid').value||0;
+  const lim=sal<=7000?300+50*kid:250+25*kid;
+  const mktOver=Math.max(0, mkt-Math.max(0, remCut-chk));
+  const raw=creOver*0.15 + chkOver*0.30 + mktOver*0.40;
+  const baseDed=Math.min(lim, raw);
+  const addDed=Math.min(Math.max(0, raw-lim), mkt*0.40, sal<=7000?300:200);
   const totDed=baseDed+addDed;
   const rate=sal<=3000?0.066:(sal<=7000?0.165:(sal<=10000?0.264:0.385));
   const refund=totDed*rate;
   document.getElementById('cOut').innerHTML=
     `총급여 25% 기준선: <strong>${fmt(cut)}만원</strong> (현재 총사용 ${fmt(cre+chk+mkt)}만원)<br>`+
     `예상 소득공제액: <strong>약 ${fmt(totDed)}만원</strong> (기본 ${fmt(baseDed)}만 + 추가 ${fmt(addDed)}만)<br>`+
-    `예상 절세 환급액: <strong>약 ${fmt(refund*10000)}원</strong>`;
+    `예상 절세액: <strong>약 ${fmt(refund*10000)}원</strong>`;
 }
 function calcCredits(){
   const t=document.getElementById('sTier').value;
